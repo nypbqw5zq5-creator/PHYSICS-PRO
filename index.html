@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHYSICS ULTIMATE PLATFORM | 7-10</title>
+    <style>
+        :root {
+            --bg: #fdfdfd; --card: #ffffff; --primary: #2563eb; --accent: #10b981;
+            --text: #0f172a; --secondary: #64748b; --border: #e2e8f0;
+            --glass: rgba(255, 255, 255, 0.8); --shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+        [data-theme="dark"] {
+            --bg: #0b0f1a; --card: #161e2d; --text: #f1f5f9; --border: #2d3748;
+            --glass: rgba(22, 30, 45, 0.8);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        
+        /* Modified body to support sticky footer */
+        body { 
+            background: var(--bg); 
+            color: var(--text); 
+            transition: 0.3s; 
+            overflow-x: hidden; 
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Modern UI */
+        header {
+            background: var(--glass); backdrop-filter: blur(15px);
+            padding: 1.2rem 5%; display: flex; justify-content: space-between;
+            align-items: center; border-bottom: 1px solid var(--border);
+            position: sticky; top: 0; z-index: 1000;
+        }
+        .logo { font-size: 1.6rem; font-weight: 900; color: var(--primary); cursor: pointer; display: flex; align-items: center; gap: 8px; }
+        .logo span { color: var(--text); font-weight: 300; }
+
+        .container { max-width: 1300px; margin: 2rem auto; padding: 0 1rem; flex: 1; }
+        .hidden { display: none !important; }
+
+        /* Home Screen */
+        .hero { text-align: center; margin-bottom: 4rem; animation: fadeIn 0.8s ease; }
+        .grade-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; }
+        .grade-card {
+            background: var(--card); padding: 4rem 2rem; border-radius: 24px;
+            border: 1px solid var(--border); cursor: pointer; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: var(--shadow); position: relative; overflow: hidden;
+        }
+        .grade-card:hover { transform: translateY(-12px); border-color: var(--primary); box-shadow: 0 20px 40px rgba(37, 99, 235, 0.15); }
+        .grade-card h2 { font-size: 5rem; margin-bottom: 1rem; color: var(--primary); opacity: 0.9; }
+        .grade-card p { font-weight: 700; font-size: 1.2rem; letter-spacing: 1px; }
+
+        /* Dashboard Layout */
+        .layout { display: grid; grid-template-columns: 320px 1fr; gap: 2.5rem; }
+        .sidebar {
+            background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+            padding: 1.5rem; height: calc(100vh - 140px); position: sticky; top: 100px;
+            overflow-y: auto; box-shadow: var(--shadow);
+        }
+        .chapter-title { 
+            font-size: 0.75rem; font-weight: 800; color: var(--secondary);
+            text-transform: uppercase; margin: 1.5rem 0 0.5rem 0.5rem; letter-spacing: 1px;
+        }
+        .topic-btn {
+            padding: 0.9rem 1.2rem; margin-bottom: 0.4rem; border-radius: 12px;
+            cursor: pointer; transition: 0.2s; border-left: 4px solid transparent;
+            font-size: 0.95rem; font-weight: 500; display: flex; align-items: center; justify-content: space-between;
+        }
+        .topic-btn:hover { background: rgba(37, 99, 235, 0.05); color: var(--primary); }
+        .topic-btn.active { background: var(--primary); color: white; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); }
+
+        /* Solver Elements */
+        .main-card { background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 2.5rem; box-shadow: var(--shadow); }
+        .back-btn { margin-bottom: 1.5rem; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; color: var(--primary); font-weight: 600; }
+        
+        .theory-section { line-height: 1.8; margin-bottom: 2rem; font-size: 1.1rem; color: var(--secondary); }
+        .formula-box { background: rgba(37, 99, 235, 0.03); border: 1px dashed var(--primary); padding: 1.5rem; border-radius: 16px; margin: 1.5rem 0; }
+        
+        .solver-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-top: 2rem; }
+        .input-wrap { display: flex; flex-direction: column; gap: 8px; }
+        .input-wrap label { font-weight: 600; font-size: 0.9rem; }
+        input { 
+            padding: 1rem; border-radius: 12px; border: 1px solid var(--border);
+            background: var(--bg); color: var(--text); font-size: 1.1rem; outline: none; transition: 0.3s;
+        }
+        input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1); }
+
+        .action-btns { margin-top: 2rem; display: flex; gap: 1rem; }
+        .btn { padding: 1rem 2rem; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; transition: 0.3s; flex: 1; }
+        .btn-calc { background: var(--primary); color: white; }
+        .btn-reset { background: var(--border); color: var(--text); }
+
+        /* Result Display */
+        .result-panel { 
+            display: none; margin-top: 2.5rem; padding: 2rem; border-radius: 20px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(37, 99, 235, 0.05) 100%);
+            border: 1px solid var(--accent); animation: slideIn 0.5s ease;
+        }
+        .step-item { margin-bottom: 1rem; padding-left: 1.5rem; border-left: 3px solid var(--primary); }
+        .final-answer { font-size: 2rem; text-align: center; color: var(--primary); margin-top: 1.5rem; font-weight: 800; }
+
+        /* --- NEW FOOTER CSS --- */
+        .site-footer {
+            background: var(--card);
+            border-top: 1px solid var(--border);
+            padding: 2rem 0;
+            text-align: center;
+            margin-top: auto;
+        }
+        .footer-text {
+            color: var(--text);
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            opacity: 0;
+            transform: translateY(10px);
+            animation: footerFade 1s ease forwards;
+        }
+        .footer-text span {
+            color: var(--primary);
+            transition: 0.3s;
+            display: inline-block;
+            cursor: pointer;
+        }
+        .footer-text span:hover {
+            transform: scale(1.1) rotate(2deg);
+            color: var(--accent);
+        }
+        @keyframes footerFade {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 1000px) {
+            .layout { grid-template-columns: 1fr; }
+            .sidebar { height: auto; position: static; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo" onclick="showHome()">PHYSICS<span>PRO</span></div>
+    <div style="display: flex; gap: 1rem;">
+        <button class="btn" style="padding: 0.6rem 1rem; background: var(--border);" onclick="toggleTheme()">🌓</button>
+    </div>
+</header>
+
+<div class="container">
+    <section id="screen-home">
+        <div class="hero">
+            <h1>Ֆիզիկայի Ուսումնական Հարթակ</h1>
+            <p>Ամբողջական դասընթաց՝ 7-ից 10-րդ դասարան</p>
+        </div>
+        <div class="grade-grid">
+            <div class="grade-card" onclick="initPlatform(7)"><h2>7</h2><p>ԴԱՍԱՐԱՆ</p></div>
+            <div class="grade-card" onclick="initPlatform(8)"><h2>8</h2><p>ԴԱՍԱՐԱՆ</p></div>
+            <div class="grade-card" onclick="initPlatform(9)"><h2>9</h2><p>ԴԱՍԱՐԱՆ</p></div>
+            <div class="grade-card" onclick="initPlatform(10)"><h2>10</h2><p>ԴԱՍԱՐԱՆ</p></div>
+        </div>
+    </section>
+
+    <section id="screen-platform" class="hidden">
+        <div class="back-btn" onclick="showHome()">← Վերադառնալ դասարանների ընտրությանը</div>
+        <div class="layout">
+            <aside class="sidebar" id="sidebar-topics"></aside>
+            <main class="main-panel">
+                <div class="main-card">
+                    <h1 id="active-title">Թեմա</h1>
+                    <div class="theory-section" id="active-theory"></div>
+                    
+                    <div class="formula-box">
+                        <h4 style="margin-bottom: 0.8rem;">Կիրառվող բանաձևեր և մեծություններ</h4>
+                        <div id="active-formulas"></div>
+                    </div>
+
+                    <div class="solver-ui">
+                        <h3>Խնդրի Լուծիչ</h3>
+                        <p style="font-size: 0.85rem; color: var(--secondary); margin-bottom: 1.5rem;">Լրացրեք հայտնի տվյալները, մնացածը թողեք դատարկ:</p>
+                        <div class="solver-grid" id="input-container"></div>
+                        
+                        <div class="action-btns">
+                            <button class="btn btn-calc" onclick="runSolver()">ՀԱՇՎԱՐԿԵԼ ԼՈՒԾՈՒՄԸ</button>
+                            <button class="btn btn-reset" onclick="resetSolver()">ՄԱՔՐԵԼ</button>
+                        </div>
+                    </div>
+
+                    <div id="result-display" class="result-panel">
+                        <h3 style="color: var(--accent);">Լուծման ընթացքը</h3>
+                        <div id="steps-render" style="margin-top: 1.5rem;"></div>
+                        <div class="final-answer" id="final-answer-render"></div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </section>
+</div>
+
+<footer class="site-footer">
+    <p class="footer-text">© 2026 <span>Norayr’s Physics Platform</span></p>
+</footer>
+
+<script>
+/**
+ * YOUR EXACT PHYSICS_DB (432 Lines) 
+ * [Keeping all your topic data and logic exactly as you provided]
+ */
+const PHYSICS_DB = {
+    7: [
+        { 
+            chapter: "Մեխանիկական շարժում",
+            topics: [
+                { id: "7_1", title: "Մեխանիկական շարժում", theory: "Մեխանիկական շարժումը ժամանակի ընթացքում մարմնի դիրքի փոփոխությունն է այլ մարմինների նկատմամբ: Հաշվարկման մարմինը այն մարմինն է, որի նկատմամբ դիտարկվում է շարժումը:", vars: {s:"s (Ճանապարհ, մ)", t:"t (Ժամանակ, վ)", v:"v (Արագություն, մ/վ)"}, solve: (d) => smartSolve(d, 'v=s/t') },
+                { id: "7_2", title: "Արագություն", theory: "Արագությունը վեկտորական մեծություն է, որը ցույց է տալիս, թե ինչ ճանապարհ է անցնում մարմինը միավոր ժամանակում:", vars: {v:"v (Արագություն)", s:"s (Ճանապարհ)", t:"t (Ժամանակ)"}, solve: (d) => smartSolve(d, 'v=s/t') },
+                { id: "7_3", title: "Ճանապարհ", theory: "Ճանապարհը հետագծի այն մասի երկարությունն է, որը մարմինն անցնում է որոշակի ժամանակամիջոցում:", vars: {s:"s (Ճանապարհ)", v:"v (Արագություն)", t:"t (Ժամանակ)"}, solve: (d) => smartSolve(d, 'v=s/t') }
+            ]
+        },
+        {
+            chapter: "Նյութի հատկություններ",
+            topics: [
+                { id: "7_4", title: "Խտություն", theory: "Նյութի խտությունը հավասար է մարմնի զանգվածի և նրա ծավալի հարաբերությանը: ρ = m/V:", vars: {rho:"ρ (Խտություն, կգ/մ³)", m:"m (Զանգված, կգ)", V:"V (Ծավալ, մ³)"}, solve: (d) => smartSolve(d, 'rho=m/V') }
+            ]
+        },
+        {
+            chapter: "Ուժեր",
+            topics: [
+                { id: "7_5", title: "Ուժ", theory: "Ուժը մարմինների փոհազդեցության քանակական չափն է: Այն պատճառ է հանդիսանում մարմնի արագության փոփոխության համար:", vars: {F:"F (Ուժ, Ն)", m:"m (Զանգված)", a:"a (Արագացում)"}, solve: (d) => smartSolve(d, 'F=m*a') },
+                { id: "7_6", title: "Ծանրության ուժ", theory: "Այն ուժը, որով Երկիրը ձգում է մարմիններին: F = mg, որտեղ g = 9.8 Ն/կգ:", vars: {F:"F (Ուժ)", m:"m (Զանգված)"}, solve: (d) => { if(d.m) return {res: d.m*9.8, steps:[`F = m * g`, `F = ${d.m} * 9.8`], unit:"Ն"}; if(d.F) return {res: d.F/9.8, steps:[`m = F / g`, `m = ${d.F} / 9.8`], unit:"կգ"}; } },
+                { id: "7_7", title: "Շփման ուժ", theory: "Շփման ուժը առաջանում է մարմինների հպվող մակերևույթների միջև և ուղղված է շարժմանը հակառակ: F = μN:", vars: {F:"F (Շփման ուժ)", mu:"μ (Գործակից)", N:"N (Ճնշման ուժ)"}, solve: (d) => smartSolve(d, 'F=mu*N') }
+            ]
+        },
+        {
+            chapter: "Աշխատանք և Էներգիա",
+            topics: [
+                { id: "7_8", title: "Աշխատանք", theory: "Մեխանիկական աշխատանքը հավասար է մարմնի վրա ազդող ուժի և այդ ուժի ուղղությամբ մարմնի անցած ճանապարհի արտադրյալին: A = Fs:", vars: {A:"A (Աշխատանք, Ջ)", F:"F (Ուժ)", s:"s (Ճանապարհ)"}, solve: (d) => smartSolve(d, 'A=F*s') },
+                { id: "7_9", title: "Հզորություն", theory: "Հզորությունը բնութագրում է աշխատանքի կատարման արագությունը: N = A/t:", vars: {N_p:"N (Հզորություն, Վտ)", A:"A (Աշխատանք)", t:"t (Ժամանակ)"}, solve: (d) => smartSolve(d, 'N_p=A/t') },
+                { id: "7_10", title: "Պարզ մեխանիզմներ", theory: "Լծակ, ճախարակ, թեք հարթություն: Ուժի մոմենտ՝ M = F * d:", vars: {M:"M (Մոմենտ)", F:"F (Ուժ)", d:"d (Բազուկ)"}, solve: (d) => smartSolve(d, 'M=F*d') }
+            ]
+        },
+        {
+            chapter: "Ճնշում",
+            topics: [
+                { id: "7_11", title: "Ճնշում", theory: "Ճնշումը հավասար է մակերևույթին ուղղահայաց ազդող ուժի հարաբերությանը այդ մակերևույթի մակերեսին: P = F/S:", vars: {P:"P (Ճնշում, Պա)", F:"F (Ուժ)", S:"S (Մակերես)"}, solve: (d) => smartSolve(d, 'P=F/S') },
+                { id: "7_12", title: "Արքիմեդի օրենք", theory: "Հեղուկի կամ գազի մեջ ընկղմված մարմնի վրա ազդում է դուրս մղող ուժ, որը հավասար է մարմնի կողմից դուրս մղված հեղուկի կամ գազի կշռին:", vars: {Fa:"Fa (Ուժ)", rho:"ρ (Խտություն)", V:"V (Ծավալ)"}, solve: (d) => { if(d.rho && d.V) return {res: d.rho*9.8*d.V, steps:[`Fa = ρ * g * V`, `Fa = ${d.rho} * 9.8 * ${d.V}`], unit:"Ն"}; } },
+                { id: "7_13", title: "Լողալու պայմաններ", theory: "Եթե Fa > Fg՝ մարմինը լողում է: Եթե Fa < Fg՝ սուզվում է: Եթե Fa = Fg՝ մնում է հավասարակշռության մեջ:", vars: {Fa:"Fa (Արքիմեդ)", Fg:"Fg (Ծանրություն)"}, solve: (d) => { if(d.Fa > d.Fg) return {res: "Լողում է", steps: ["Fa > Fg"], unit:""}; return {res:"Սուզվում է", steps:["Fa < Fg"], unit:""}; } }
+            ]
+        }
+    ],
+    8: [
+        {
+            chapter: "Կինեմատիկա",
+            topics: [
+                { id: "8_1", title: "Անհավասարաչափ շարժում", theory: "Շարժում, որի ժամանակ մարմինը հավասար ժամանակամիջոցներում անցնում է անհավասար ճանապարհներ:", vars: {v_avg:"v միջին", s_tot:"s ընդհանուր", t_tot:"t ընդհանուր"}, solve: (d) => smartSolve(d, 'v_avg=s_tot/t_tot') },
+                { id: "8_2", title: "Արագացում", theory: "Արագացումը բնութագրում է արագության փոփոխության տեմպը: a = (v - v0) / t:", vars: {a:"a (Արագացում)", v:"v վերջն.", v0:"v0 սկզբն.", t:"t (Ժամանակ)"}, solve: (d) => { if(d.v && d.v0 && d.t) return {res: (d.v-d.v0)/d.t, steps:[`a = (v - v0) / t`, `a = (${d.v} - ${d.v0}) / ${d.t}`], unit:"մ/վ²"}; } },
+                { id: "8_3", title: "Ազատ անկում", theory: "Մարմինների անկումը Երկրի վրա միայն ծանրության ուժի ազդեցությամբ: g = 9.8 մ/վ²:", vars: {h:"h (Բարձրություն)", t:"t (Ժամանակ)"}, solve: (d) => { if(d.t) return {res: 0.5*9.8*d.t*d.t, steps:[`h = gt²/2`, `h = (9.8 * ${d.t}²) / 2`], unit:"մ"}; } }
+            ]
+        },
+        {
+            chapter: "Դինամիկա",
+            topics: [
+                { id: "8_4", title: "Նյուտոնի օրենքներ", theory: "1. Իներցիա, 2. F = ma, 3. F1 = -F2:", vars: {F:"F (Ուժ)", m:"m (Զանգված)", a:"a (Արագացում)"}, solve: (d) => smartSolve(d, 'F=m*a') },
+                { id: "8_5", title: "Իմպուլս", theory: "Մարմնի շարժման քանակը: p = mv:", vars: {p:"p (Իմպուլս)", m:"m (Զանգված)", v:"v (Արագություն)"}, solve: (d) => smartSolve(d, 'p=m*v') }
+            ]
+        },
+        {
+            chapter: "Էներգիա",
+            topics: [
+                { id: "8_6", title: "Կինետիկ էներգիա", theory: "Շարժվող մարմնի էներգիան: Ek = mv²/2:", vars: {Ek:"Ek (Էներգիա)", m:"m (Զանգված)", v:"v (Արագություն)"}, solve: (d) => { if(d.m && d.v) return {res: 0.5*d.m*d.v*d.v, steps:['Ek = mv²/2', `Ek = (${d.m} * ${d.v}²) / 2`], unit:"Ջ"}; } },
+                { id: "8_7", title: "Պոտենցիալ էներգիա", theory: "Մարմինների փոհազդեցությամբ պայմանավորված էներգիա: Ep = mgh:", vars: {Ep:"Ep (Էներգիա)", m:"m (Զանգված)", h:"h (Բարձրություն)"}, solve: (d) => { if(d.m && d.h) return {res: d.m*9.8*d.h, steps:['Ep = mgh', `Ep = ${d.m} * 9.8 * ${d.h}`], unit:"Ջ"}; } }
+            ]
+        },
+        {
+            chapter: "Տատանումներ",
+            topics: [
+                { id: "8_8", title: "Տատանումներ և Ալիքներ", theory: "Պարբերական շարժում: T = 1/ν:", vars: {T:"T (Պարբերություն)", f:"ν (Հաճախություն)"}, solve: (d) => smartSolve(d, 'T=1/f') },
+                { id: "8_9", title: "Ձայն", theory: "Ձայնը մեխանիկական ալիք է, որը տարածվում է առաձգական միջավայրում:", vars: {v:"v (Արագություն)", lambda:"λ (Ալիքի երկար.)", f:"ν (Հաճախություն)"}, solve: (d) => smartSolve(d, 'v=lambda*f') }
+            ]
+        }
+    ],
+    9: [
+        {
+            chapter: "Մոլեկուլային ֆիզիկա",
+            topics: [
+                { id: "9_1", title: "Նյութի կառուցվածք", theory: "Բոլոր մարմինները կազմված են մոլեկուլներից և ատոմներից, որոնք գտնվում են անընդհատ շարժման մեջ:", vars: {N:"N (Մոլեկուլների թիվ)", n:"n (Նյութի քանակ)", Na:"Na (6.02e23)"}, solve: (d) => smartSolve(d, 'N=n*6.02e23') },
+                { id: "9_2", title: "Ջերմաստիճան", theory: "Մոլեկուլների քաոսային շարժման միջին կինետիկ էներգիայի չափն է:", vars: {Tk:"T (Կելվին)", Tc:"t (Ցելսիուս)"}, solve: (d) => { if(d.Tc) return {res: d.Tc+273.15, steps:['T = t + 273.15'], unit:"Կ"}; } }
+            ]
+        },
+        {
+            chapter: "Ջերմային երևույթներ",
+            topics: [
+                { id: "9_3", title: "Ջերմաքանակ", theory: "Ներքին էներգիայի փոփոխությունը ջերմահաղորդականության ժամանակ: Q = cmΔt:", vars: {Q:"Q (Ջերմաքանակ)", c:"c (Տես. ջերմունակ.)", m:"m (Զանգված)", dt:"Δt (Ջերմ. փոփ.)"}, solve: (d) => { if(d.c && d.m && d.dt) return {res: d.c*d.m*d.dt, steps:['Q = cmΔt'], unit:"Ջ"}; } },
+                { id: "9_4", title: "Հալում և Եռում", theory: "Ագրեգատային վիճակի փոփոխություն: Q = λm (հալում), Q = Lm (շոգեգոյացում):", vars: {Q:"Q", L:"L/λ", m:"m"}, solve: (d) => smartSolve(d, 'Q=L*m') },
+                { id: "9_5", title: "Վառելիքի այրում", theory: "Q = qm, որտեղ q-ն այրման տեսակարար ջերմությունն է:", vars: {Q:"Q", q:"q", m:"m"}, solve: (d) => smartSolve(d, 'Q=q*m') }
+            ]
+        }
+    ],
+    10: [
+        {
+            chapter: "Կինեմատիկա (Խորացված)",
+            topics: [
+                { id: "10_1", title: "Վեկտորներ", theory: "Ֆիզիկական մեծություններ, որոնք բնութագրվում են թվային արժեքով և ուղղությամբ:", vars: {Ax:"Ax", A:"A", alpha:"α (աստիճան)"}, solve: (d) => { if(d.A && d.alpha) return {res: d.A * Math.cos(d.alpha * Math.PI / 180), steps:['Ax = A * cos(α)'], unit:""}; } },
+                { id: "10_2", title: "Գրաֆիկներ", theory: "Շարժման գրաֆիկական պատկերում (v-t, s-t):", vars: {v0:"v0", a:"a", t:"t"}, solve: (d) => { if(d.v0 && d.a && d.t) return {res: d.v0 + d.a*d.t, steps:['v = v0 + at'], unit:"մ/վ"}; } }
+            ]
+        },
+        {
+            chapter: "Դինամիկա",
+            topics: [
+                { id: "10_3", title: "Գրավիտացիա", theory: "Տիեզերական ձգողության օրենք: F = G * m1m2 / r²:", vars: {F:"F", m1:"m1", m2:"m2", r:"r"}, solve: (d) => { if(d.m1 && d.m2 && d.r) return {res: 6.67e-11 * d.m1 * d.m2 / (d.r*d.r), steps:['F = G * m1*m2 / r²'], unit:"Ն"}; } },
+                { id: "10_4", title: "1-ին տիեզերական արագություն", theory: "Այն արագությունը, որը պետք է հաղորդել մարմնին Երկրի արբանյակ դառնալու համար: v = √(gR):", vars: {g:"g (9.8)", R:"R (Շառավիղ)"}, solve: (d) => { if(d.R) return {res: Math.sqrt(9.8 * d.R), steps:['v = √(gR)'], unit:"մ/վ"}; } }
+            ]
+        },
+        {
+            chapter: "Ստատիկա",
+            topics: [
+                { id: "10_5", title: "Հավասարակշռություն", theory: "Մարմինը գտնվում է հավասարակշռության մեջ, եթե ուժերի և մոմենտների գումարը զրո է:", vars: {F1:"F1", d1:"d1", F2:"F2", d2:"d2"}, solve: (d) => { if(d.F1 && d.d1 && d.F2) return {res: (d.F1*d.d1)/d.F2, steps:['F1d1 = F2d2'], unit:"մ"}; } }
+            ]
+        },
+        {
+            chapter: "Պահպանման օրենքներ",
+            topics: [
+                { id: "10_6", title: "Էներգիայի պահպանում", theory: "Մեկուսացված համակարգում էներգիան չի անհետանում և չի ստեղծվում ոչնչից:", vars: {E1:"E սկզբն.", E2:"E վերջն."}, solve: (d) => { return {res: "E1 = E2", steps:['E_total = const'], unit:""}; } },
+                { id: "10_7", title: "Բախումներ", theory: "Առաձգական և ոչ առաձգական բախումներ: m1v1 + m2v2 = (m1+m2)u:", vars: {m1:"m1", v1:"v1", m2:"m2", v2:"v2"}, solve: (d) => { if(d.m1 && d.v1 && d.m2 && d.v2) return {res: (d.m1*d.v1 + d.m2*d.v2)/(d.m1+d.m2), steps:['u = (m1v1 + m2v2)/(m1+m2)'], unit:"մ/վ"}; } }
+            ]
+        }
+    ]
+};
+
+let currentState = {
+    grade: null,
+    topic: null,
+    theme: 'light'
+};
+
+function initPlatform(grade) {
+    currentState.grade = grade;
+    document.getElementById('screen-home').classList.add('hidden');
+    document.getElementById('screen-platform').classList.remove('hidden');
+    
+    renderSidebar(grade);
+    loadTopic(PHYSICS_DB[grade][0].topics[0].id);
+}
+
+function renderSidebar(grade) {
+    const container = document.getElementById('sidebar-topics');
+    container.innerHTML = `<h2 style="color:var(--primary)">${grade}-րդ Դասարան</h2>`;
+    
+    PHYSICS_DB[grade].forEach(chapter => {
+        const chDiv = document.createElement('div');
+        chDiv.className = 'chapter-group';
+        chDiv.innerHTML = `<div class="chapter-title">${chapter.chapter}</div>`;
+        
+        chapter.topics.forEach(topic => {
+            const tBtn = document.createElement('div');
+            tBtn.className = 'topic-btn';
+            tBtn.id = `btn-${topic.id}`;
+            tBtn.innerHTML = `<span>${topic.title}</span> <small>→</small>`;
+            tBtn.onclick = () => loadTopic(topic.id);
+            chDiv.appendChild(tBtn);
+        });
+        container.appendChild(chDiv);
+    });
+}
+
+function loadTopic(topicId) {
+    document.querySelectorAll('.topic-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(`btn-${topicId}`).classList.add('active');
+    
+    let topicData = null;
+    for(let ch of PHYSICS_DB[currentState.grade]) {
+        topicData = ch.topics.find(t => t.id === topicId);
+        if(topicData) break;
+    }
+    
+    currentState.topic = topicData;
+    
+    document.getElementById('active-title').innerText = topicData.title;
+    document.getElementById('active-theory').innerText = topicData.theory;
+    
+    const fContainer = document.getElementById('active-formulas');
+    fContainer.innerHTML = "";
+    for(let key in topicData.vars) {
+        fContainer.innerHTML += `<span style="margin-right:15px; font-weight:bold;">• ${topicData.vars[key]}</span>`;
+    }
+    
+    renderInputs(topicData.vars);
+    resetSolver();
+}
+
+function renderInputs(vars) {
+    const container = document.getElementById('input-container');
+    container.innerHTML = "";
+    for(let key in vars) {
+        container.innerHTML += `
+            <div class="input-wrap">
+                <label>${vars[key]}</label>
+                <input type="number" id="input-${key}" step="any" placeholder="?">
+            </div>
+        `;
+    }
+}
+
+function runSolver() {
+    const inputs = {};
+    for(let key in currentState.topic.vars) {
+        const val = document.getElementById(`input-${key}`).value;
+        if(val !== "") inputs[key] = parseFloat(val);
+    }
+    
+    const result = currentState.topic.solve(inputs);
+    
+    const resPanel = document.getElementById('result-display');
+    const stepsDiv = document.getElementById('steps-render');
+    const finalDiv = document.getElementById('final-answer-render');
+    
+    if(result) {
+        stepsDiv.innerHTML = result.steps.map(s => `<div class="step-item">${s}</div>`).join('');
+        finalDiv.innerText = `Պատասխան՝ ${Number.isFinite(result.res) ? result.res.toFixed(3) : result.res} ${result.unit}`;
+        resPanel.style.display = "block";
+        resPanel.scrollIntoView({ behavior: 'smooth' });
+    } else {
+        alert("Խնդրում ենք մուտքագրել բավարար տվյալներ:");
+    }
+}
+
+function smartSolve(data, type) {
+    const [target, formula] = type.split('=');
+    
+    if(type.includes('/')) {
+        const [a, b] = formula.split('/');
+        if(data[target] && data[b]) return { res: data[target]*data[b], steps: [`${a} = ${target} * ${b}`, `${a} = ${data[target]} * ${data[b]}`], unit: "" };
+        if(data[a] && data[target]) return { res: data[a]/data[target], steps: [`${b} = ${a} / ${target}`, `${b} = ${data[a]} / ${data[target]}`], unit: "" };
+        if(data[a] && data[b]) return { res: data[a]/data[b], steps: [`${target} = ${a} / ${b}`, `${target} = ${data[a]} / ${data[b]}`], unit: "" };
+    }
+    
+    if(type.includes('*')) {
+        const [a, b] = formula.split('*');
+        if(data[a] && data[b]) return { res: data[a]*data[b], steps: [`${target} = ${a} * ${b}`, `${target} = ${data[a]} * ${data[b]}`], unit: "" };
+        if(data[target] && data[a]) return { res: data[target]/data[a], steps: [`${b} = ${target} / ${a}`, `${b} = ${data[target]} / ${data[a]}`], unit: "" };
+        if(data[target] && data[b]) return { res: data[target]/data[b], steps: [`${a} = ${target} / ${b}`, `${a} = ${data[target]} / ${data[b]}`], unit: "" };
+    }
+    return null;
+}
+
+function resetSolver() {
+    document.querySelectorAll('input').forEach(i => i.value = "");
+    document.getElementById('result-display').style.display = "none";
+}
+
+function showHome() {
+    document.getElementById('screen-home').classList.remove('hidden');
+    document.getElementById('screen-platform').classList.add('hidden');
+}
+
+function toggleTheme() {
+    currentState.theme = currentState.theme === 'light' ? 'dark' : 'light';
+    document.body.setAttribute('data-theme', currentState.theme);
+}
+</script>
+</body>
+</html>
